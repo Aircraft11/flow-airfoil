@@ -62,9 +62,15 @@ The checkpoints are provided for noncommercial research under CC BY-NC 4.0. The 
 
 | Path | Contents |
 | --- | --- |
-| `src/` | CST geometry, model training and inference, data preparation, evaluation, and XFOIL interface |
+| `src/models.py`, `src/main_model.py` | Shared network and ODE, and inference checkpoint loading |
+| `src/train.py`, `src/training_model.py` | Training entry point, optimization, and training objectives |
+| `src/dataset.py`, `src/prepare_data.py` | Shared data loading and AFBench preparation |
+| `src/geometry.py`, `src/constraints.py`, `src/geometry_audit.py` | CST reconstruction and geometry checks |
+| `src/generate.py`, `src/evaluate.py`, `src/xfoil.py` | Candidate generation, evaluation, and XFOIL interface |
 | `examples/` | Generated airfoil results |
 | `configs/` | Training settings for the three main-model runs |
+| `checkpoints/` | Main-model checkpoints (Git LFS) and checkpoint manifest |
+| `data/` | AFBench-derived airfoil ID splits and normalization statistics |
 | `checkpoints/` | Main-model checkpoints (Git LFS) and checkpoint manifest |
 | `data/` | AFBench-derived airfoil ID splits and normalization statistics |
 | `xfoil/` | XFOIL evaluation cases and manifest, including AFBench-derived target labels (CC BY-NC-SA 4.0) |

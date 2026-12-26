@@ -1,4 +1,4 @@
-"""Load the prepared geometry and aerodynamic arrays for evaluation."""
+"""Load the prepared geometry and aerodynamic arrays for training and evaluation."""
 
 from __future__ import annotations
 
@@ -67,3 +67,47 @@ class AFBenchArrays:
             np.save(f, arr)
         tmp.replace(cache)
         return np.load(cache, mmap_mode="r")
+
+
+def prebatched_collate(batch):
+    """Pass through batches already gathered by the dataset."""
+    return batch
+
+
+def make_torch_dataset(
+    root: str | Path, split: str, *, vectorized: bool = False, include_coords: bool = True
+):
+    """Access normalized rows individually or gather an entire batch at once."""
+    import torch
+    from torch.utils.data import Dataset
+
+    arrays = AFBenchArrays(root)
+    indices = arrays.split_indices(split)
+
+    class _Dataset(Dataset):
+        def __len__(self) -> int:
+            return int(len(indices))
+
+        def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
+            sample_idx = int(indices[idx])
+            shape_idx = int(arrays.sample_shape_index[sample_idx])
+            shape = arrays.shape_norm.encode(np.asarray(arrays.shape_vectors[shape_idx], dtype=np.float32))
+            aero = arrays.aero_norm.encode(np.asarray(arrays.aero_vectors[sample_idx], dtype=np.float32))
+            batch = {"shape": torch.from_numpy(shape), "aero": torch.from_numpy(aero)}
+            if include_coords:
+                batch["coords"] = torch.from_numpy(np.asarray(arrays.coords[shape_idx], dtype=np.float32).copy())
+            return batch
+
+        def __getitems__(self, items):
+            if not vectorized:
+                return [self[idx] for idx in items]
+            sample_idx = indices[np.asarray(items, dtype=np.intp)]
+            shape_idx = arrays.sample_shape_index[sample_idx]
+            shape = arrays.shape_norm.encode(np.asarray(arrays.shape_vectors[shape_idx], dtype=np.float32))
+            aero = arrays.aero_norm.encode(np.asarray(arrays.aero_vectors[sample_idx], dtype=np.float32))
+            batch = {"shape": torch.from_numpy(shape), "aero": torch.from_numpy(aero)}
+            if include_coords:
+                batch["coords"] = torch.from_numpy(np.asarray(arrays.coords[shape_idx], dtype=np.float32))
+            return batch
+
+    return _Dataset(), arrays

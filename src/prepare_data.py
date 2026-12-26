@@ -56,7 +56,7 @@ def cst_projection() -> np.ndarray:
     return np.linalg.pinv(class_function[:, None] * bernstein)
 
 
-def fit_cst20(coords: np.ndarray) -> np.ndarray:
+def fit_cst(coords: np.ndarray) -> np.ndarray:
     """Fit ten weights per surface on the study's uniform chordwise grid."""
     leading = int(np.argmin(coords[:, 0]))
     upper = coords[: leading + 1][::-1]
@@ -74,7 +74,7 @@ def process_shape(item: tuple[int, str, bytes]) -> tuple[int, np.ndarray, np.nda
         # Reproduce the contour used in the study before fitting on CST_X.
         _, upper, lower = resample_surfaces(raw, n_points=101)
         coords = np.vstack([upper[::-1], lower[1:]]).astype(np.float32)
-        return index, coords, fit_cst20(coords)
+        return index, coords, fit_cst(coords)
     except (ValueError, FloatingPointError) as exc:
         raise ValueError(f"Could not read AFBench shape {name}") from exc
 
@@ -197,7 +197,7 @@ def main() -> None:
     rows = read_splits(args.splits)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     # Publish the dataset directory only after both array groups are complete.
-    with TemporaryDirectory(prefix=".cst20-", dir=args.out.parent) as temporary:
+    with TemporaryDirectory(prefix=".afbench-", dir=args.out.parent) as temporary:
         output = Path(temporary) / "arrays"
         output.mkdir()
         shutil.copyfile(args.normalization, output / "normalization.json")

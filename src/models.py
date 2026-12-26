@@ -37,6 +37,20 @@ class GatedResidualBlock(nn.Module):
         return x + h / math.sqrt(2.0)
 
 
+class UngatedResidualBlock(nn.Module):
+    def __init__(self, hidden: int, dropout: float = 0.0):
+        super().__init__()
+        self.norm = nn.LayerNorm(hidden)
+        self.fc1 = nn.Linear(hidden, hidden)
+        self.fc2 = nn.Linear(hidden, hidden)
+        self.drop = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h = F.silu(self.fc1(self.norm(x)))
+        h = self.fc2(self.drop(h))
+        return x + h / math.sqrt(2.0)
+
+
 class ResidualMLP(nn.Module):
     def __init__(
         self,
@@ -45,12 +59,12 @@ class ResidualMLP(nn.Module):
         hidden: int,
         depth: int,
         dropout: float = 0.0,
+        gated: bool = True,
     ):
         super().__init__()
         self.in_proj = nn.Linear(in_dim, hidden)
-        self.blocks = nn.ModuleList(
-            [GatedResidualBlock(hidden, dropout) for _ in range(max(1, depth))]
-        )
+        block_type = GatedResidualBlock if gated else UngatedResidualBlock
+        self.blocks = nn.ModuleList([block_type(hidden, dropout) for _ in range(max(1, depth))])
         self.out_norm = nn.LayerNorm(hidden)
         self.out = nn.Linear(hidden, out_dim)
 
@@ -91,6 +105,7 @@ class ConditionEncoder(nn.Module):
         depth: int = 2,
         dropout: float = 0.0,
         fourier_features: bool = False,
+        zero_init: bool = False,
     ):
         super().__init__()
         self.in_dim = int(in_dim)
@@ -103,6 +118,9 @@ class ConditionEncoder(nn.Module):
         self.adapter = ResidualMLP(
             feature_dim, self.out_dim, hidden, depth=max(1, depth), dropout=dropout
         )
+        if zero_init:
+            nn.init.zeros_(self.adapter.out.weight)
+            nn.init.zeros_(self.adapter.out.bias)
 
     def _features(self, cond: torch.Tensor) -> torch.Tensor:
         if not self.fourier_features:
@@ -135,6 +153,9 @@ class JointAeroFlowDiffusion(nn.Module):
         latent_prior_clip: float = 0.0,
         adaptive_coupling: bool = False,
         adaptive_coupling_strength: float = 0.25,
+        *,
+        gated_residual_blocks: bool = True,
+        zero_init_adaptive: bool = False,
     ):
         super().__init__()
         if int(shape_dim) <= int(target_dim):
@@ -154,6 +175,7 @@ class JointAeroFlowDiffusion(nn.Module):
                 hidden,
                 depth=max(1, depth),
                 dropout=dropout,
+                gated=gated_residual_blocks,
             )
             if residual
             else mlp([in_dim] + [hidden] * max(1, depth) + [self.shape_dim], dropout=dropout)
@@ -165,6 +187,9 @@ class JointAeroFlowDiffusion(nn.Module):
             self.cond_affine = mlp(
                 [self.cond_dim, max(64, hidden // 2), 2 * self.shape_dim], dropout=0.0
             )
+            if zero_init_adaptive:
+                nn.init.zeros_(self.cond_affine[-1].weight)
+                nn.init.zeros_(self.cond_affine[-1].bias)
         self.solver = str(solver).strip().lower()
         self.latent_prior_clip = max(0.0, float(latent_prior_clip))
 

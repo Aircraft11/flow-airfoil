@@ -343,7 +343,8 @@ def main() -> None:
     from torch.nn.parallel import DistributedDataParallel as DDP
 
     from .dataset import make_torch_dataset, prebatched_collate
-    from .models import BidirectionalAirfoilFlow, ResidualMLP
+    from .models import ResidualMLP
+    from .training_model import TrainableAirfoilFlow
 
     distributed, local_rank, world = setup_dist()
     base_seed = int(cfg.get("seed", 20260507))
@@ -391,7 +392,7 @@ def main() -> None:
         collate_fn=collate_fn,
         prefetch_factor=cfg["train"].get("prefetch_factor"),
     )
-    model = BidirectionalAirfoilFlow(
+    model = TrainableAirfoilFlow(
         shape_dim=int(arrays.shape_vectors.shape[1]),
         aero_dim=int(arrays.aero_vectors.shape[1]),
         hidden=int(cfg["model"]["hidden"]),

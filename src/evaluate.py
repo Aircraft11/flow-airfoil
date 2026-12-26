@@ -91,7 +91,7 @@ def run_batches(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True, type=Path)
-    parser.add_argument("--data", type=Path, default=Path("data/afbench_cst20"))
+    parser.add_argument("--data", type=Path, default=Path("data/afbench"))
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--batch-size", type=int, default=2048)
