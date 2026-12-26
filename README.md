@@ -4,7 +4,7 @@ Reversible flow matching for bidirectional airfoil aerodynamic modeling.
 
 A single conditional flow predicts lift, drag, and pitching moment from an observed 2D airfoil and generates airfoils for requested aerodynamic coefficients. The geometry uses class-shape transformation (CST) with ten Bernstein weights per surface.
 
-W. Wei, Y. Zhang, P. Nian, Z. Han, and Y. Ma, “Reversible flow matching for bidirectional airfoil aerodynamic modeling,” manuscript under review at *Aerospace Science and Technology*.
+W. Wei, Y. Zhang, P. Nian, Z. Han, and Y. Ma, “Reversible flow matching for bidirectional airfoil aerodynamic modeling,” *Aerospace Science and Technology*, 114672, 2026. [DOI](https://doi.org/10.1016/j.ast.2026.114672)
 
 ![Generated CST airfoils with target and reverse-recovered aerodynamic coefficients](examples/generated_airfoils.png)
 
@@ -62,14 +62,14 @@ The checkpoints are provided for noncommercial research under CC BY-NC 4.0. The 
 
 | Path | Contents |
 | --- | --- |
-| `src/` | CST geometry, model inference, data preparation, evaluation, and XFOIL interface |
+| `src/` | CST geometry, model training and inference, data preparation, evaluation, and XFOIL interface |
 | `examples/` | Generated airfoil results |
-| `configs/` | Selected settings for the three main-model runs |
+| `configs/` | Training settings for the three main-model runs |
 | `checkpoints/` | Main-model checkpoints (Git LFS) and checkpoint manifest |
 | `data/` | AFBench-derived airfoil ID splits and normalization statistics |
 | `xfoil/` | XFOIL evaluation cases and manifest, including AFBench-derived target labels (CC BY-NC-SA 4.0) |
 
-We will open-source the remaining core code for training the model after the paper is published.
+The training implementation includes the model, loss functions, optimization loop, and validation-based checkpoint selection. Training configurations use prepared data at `data/afbench` and write checkpoints under `runs/`.
 
 ## References
 
@@ -81,9 +81,12 @@ We will open-source the remaining core code for training the model after the pap
 ## Citation
 
 ```bibtex
-@misc{wei_reversible_airfoil_flow_matching,
+@article{wei_reversible_airfoil_flow_matching,
   title  = {Reversible flow matching for bidirectional airfoil aerodynamic modeling},
   author = {Wei, Wenyu and Zhang, Yu and Nian, Peng and Han, Zhonghua and Ma, Yiyuan},
-  note   = {Under review at Aerospace Science and Technology}
+  journal = {Aerospace Science and Technology},
+  year = {2026},
+  pages = {114672},
+  doi = {10.1016/j.ast.2026.114672}
 }
 ```

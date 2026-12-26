@@ -12,6 +12,7 @@ dependencies = [
     "numpy>=2.0",
     "scipy>=1.10",
     "torch>=2.6",
+    "PyYAML>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -23,9 +24,10 @@ flow-airfoil-generate = "flow_airfoil.generate:main"
 flow-airfoil-prepare-data = "flow_airfoil.prepare_data:main"
 flow-airfoil-evaluate = "flow_airfoil.evaluate:main"
 flow-airfoil-xfoil = "flow_airfoil.xfoil:main"
+flow-airfoil-train = "flow_airfoil.training.train:main"
 
 [tool.setuptools]
-packages = ["flow_airfoil"]
+packages = ["flow_airfoil", "flow_airfoil.training"]
 package-dir = {flow_airfoil = "src"}
 
 [tool.ruff]

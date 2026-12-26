@@ -1,12 +1,21 @@
-# Selected settings for the reported main-model run.
+seed: 1
 data:
+  root: data/afbench
   max_train_samples: 900000
   max_val_samples: 64000
+run:
+  out_dir: runs/run1
 model:
   generator_type: joint_flow_diffusion
   hidden: 768
+  flow_layers: 14
+  predictor_hidden: 64
+  predictor_depth: 1
+  coupling_depth: 3
   dropout: 0.04
   residual_mlp: true
+  zero_init_flow: false
+  moe_experts: 0
   condition_embed_dim: 6
   condition_encoder_depth: 2
   condition_fourier_features: true
@@ -17,13 +26,60 @@ model:
   flow_matching_steps_train: 16
   flow_matching_steps_eval: 16
   flow_matching_solver: heun
+  flow_matching_sigma_min: 0.0
   joint_forward_flow_weight: 1.0
+  joint_forward_residual_weight: 0.0
+  bounded_flow_space: true
   latent_prior_clip: 0.5
+  compile: false
+loss:
+  flow_weight: 1.0
+  cycle_weight: 0.08
+  anchor_cycle_weight: 0.04
+  swap_cycle_weight: 0.0
+  moe_weight: 1.0
+  aero_weights:
+  - 2.0
+  - 3.5
+  - 16.0
+  forward_mse_weight: 1.0
+  physical_cd_weight: 7.0
+  condition_dropout: 0.02
+  shape_noise_std: 0.0003
+  cycle_samples: 3
+  cycle_temperature: 0.45
+  cycle_softmin_beta: 64.0
+  cycle_cvar_weight: 0.06
+  cycle_cvar_quantile: 0.95
+  tail_risk_weight: 0.12
+  tail_risk_center: 1.35
+  tail_risk_sharpness: 0.3
 train:
   epochs: 8
   batch_size: 768
   grad_accum_steps: 2
+  eval_batch_size: 4096
+  workers: 2
+  pin_memory: true
   lr: 7.5e-05
   weight_decay: 0.0002
   warmup_steps: 300
+  grad_clip: 1.0
   amp: true
+  log_every: 40
+  max_eval_batches: 16
+  val_inverse_cycle: true
+  val_inverse_temperature: 0.35
+  selection_metric: forward_guarded_cm_r2
+  selection_cl_floor: 0.9
+  selection_cd_floor: 0.9
+  selection_cl_penalty: 2.0
+  selection_cd_penalty: 2.0
+  resume_strict: false
+  early_stop_patience: null
+  vectorized_batches: true
+  fused_adamw: true
+  load_coords: false
+  prefetch_factor: 2
+evaluation:
+  geometry_audit_profile: cst_tight
